@@ -1,0 +1,56 @@
+name: Mouse keybinds CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/mouse-keybinds
+  pull_request:
+
+concurrency:
+  group: ${{ github.ref }}-mouse-keybinds-ci
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: 0
+  RUSTFLAGS: -Awarnings
+
+jobs:
+  test-and-build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-build
+        with:
+          target: x86_64-pc-windows-msvc
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile && pnpm shupdate && pnpm build:js
+
+      - name: Create updater placeholder for tests
+        shell: bash
+        run: touch src-tauri/updater
+
+      - name: Test mouse keybind mapping and state
+        run: cargo test --manifest-path ./src-tauri/Cargo.toml --target x86_64-pc-windows-msvc --no-default-features --features hotkeys mouse_keybind -- --nocapture
+
+      - name: Build updater
+        run: pnpm build:updater
+
+      - name: Compile Dorion
+        run: pnpm tauri build --no-bundle --target x86_64-pc-windows-msvc
+
+      - name: Package portable build
+        shell: bash
+        run: |
+          cd src-tauri/target/x86_64-pc-windows-msvc/release
+          mkdir -p plugins themes
+          touch .portable
+          7z a -tzip -mx=5 Dorion-mouse-keybinds.zip Dorion.exe updater.exe .portable plugins/ themes/ icons/ injection/ extension/
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v7
+        with:
+          name: dorion-mouse-keybinds-win64
+          path: src-tauri/target/x86_64-pc-windows-msvc/release/Dorion-mouse-keybinds.zip
+          retention-days: 7

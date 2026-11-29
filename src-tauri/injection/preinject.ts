@@ -97,7 +97,7 @@ window.Dorion = {
     'Dorion PTT': ['https://spikehd.dev/shelter-plugins/dorion-ptt/', INJECTED_PLUGIN_OPTIONS],
     'Dorion Tray': ['https://spikehd.dev/shelter-plugins/dorion-tray/', INJECTED_PLUGIN_OPTIONS],
     'Dorion Fullscreen': ['https://spikehd.dev/shelter-plugins/dorion-fullscreen/', INJECTED_PLUGIN_OPTIONS],
-    'Dorion Custom Keybinds': ['https://spikehd.dev/shelter-plugins/dorion-custom-keybinds/', INJECTED_PLUGIN_OPTIONS],
+    'Dorion Custom Keybinds': ['https://raw.githubusercontent.com/thepingxd/shelter-plugins/plugin-builds/dorion-custom-keybinds/', INJECTED_PLUGIN_OPTIONS],
     'Dorion Helpers': ['https://spikehd.dev/shelter-plugins/dorion-helpers/', INJECTED_PLUGIN_OPTIONS],
     'Web Keybinds': ['https://spikehd.dev/shelter-plugins/web-keybinds/', {
       ...INJECTED_PLUGIN_OPTIONS,

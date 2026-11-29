@@ -1,7 +1,10 @@
 // CEF on Linux cannot encode H264 apparently, but Discord's screen share
 // only offers H264, so we map that to VP8.
 export function sdpCodecRewrite() {
-  const original = RTCPeerConnection.prototype.setLocalDescription
+  const original: (
+    this: RTCPeerConnection,
+    description?: RTCLocalSessionDescriptionInit
+  ) => Promise<void> = RTCPeerConnection.prototype.setLocalDescription
   RTCPeerConnection.prototype.setLocalDescription = function (desc: RTCSessionDescriptionInit) {
     try {
       if (typeof desc?.sdp === 'string' && desc.sdp.includes('H264')) {

@@ -239,7 +239,7 @@ fn start_mouse_keybind_watcher(
           .iter()
           .filter(|(_, keys)| mouse_keybind_to_virtual_keys(keys).is_some())
           .map(|(action, keys)| (action.clone(), keys.clone()))
-          .collect();
+          .collect::<Vec<(String, Vec<KeyStruct>)>>();
 
         for action in reconcile_active_actions(&mut active_actions, &mouse_binds, &new_mouse_binds)
         {

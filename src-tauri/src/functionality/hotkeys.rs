@@ -246,3 +246,66 @@ fn handle_regular_action(win: &tauri::WebviewWindow<crate::Runtime>, action: &st
 fn hotkeys_match(hotkey1: &Hotkey, hotkey2: &Hotkey) -> bool {
   hotkey1.key_code == hotkey2.key_code && hotkey1.modifiers == hotkey2.modifiers
 }
+
+#[cfg(all(test, target_os = "windows"))]
+mod mouse_keybind_tests {
+  use super::*;
+
+  fn key(code: &str) -> KeyStruct {
+    KeyStruct {
+      name: code.to_string(),
+      code: code.to_string(),
+    }
+  }
+
+  #[test]
+  fn mouse_keybind_maps_browser_buttons() {
+    let expected = [
+      ("Mouse0", 0x01),
+      ("Mouse1", 0x04),
+      ("Mouse2", 0x02),
+      ("Mouse3", 0x05),
+      ("Mouse4", 0x06),
+    ];
+
+    for (code, virtual_key) in expected {
+      assert_eq!(mouse_button_to_virtual_key(code), Some(virtual_key));
+    }
+
+    assert_eq!(mouse_button_to_virtual_key("Mouse5"), None);
+    assert_eq!(mouse_button_to_virtual_key("KeyA"), None);
+  }
+
+  #[test]
+  fn mouse_keybind_supports_modifier_chords() {
+    let keys = vec![key("ControlLeft"), key("ShiftRight"), key("Mouse3")];
+
+    assert_eq!(
+      mouse_keybind_to_virtual_keys(&keys),
+      Some(vec![0xA2, 0xA1, 0x05])
+    );
+  }
+
+  #[test]
+  fn mouse_keybind_rejects_non_modifier_chords() {
+    let keys = vec![key("KeyA"), key("Mouse3")];
+
+    assert_eq!(mouse_keybind_to_virtual_keys(&keys), None);
+  }
+
+  #[test]
+  fn mouse_keybind_pressed_requires_the_full_chord() {
+    let keys = vec![key("ControlLeft"), key("Mouse3")];
+
+    assert!(!mouse_keybind_pressed(&keys, |virtual_key| virtual_key == 0xA2));
+    assert!(mouse_keybind_pressed(&keys, |virtual_key| {
+      virtual_key == 0xA2 || virtual_key == 0x05
+    }));
+  }
+
+  #[test]
+  fn mouse_keybind_detection_checks_every_key() {
+    assert!(has_mouse_button(&[key("ControlLeft"), key("Mouse3")]));
+    assert!(!has_mouse_button(&[key("ControlLeft"), key("KeyA")]));
+  }
+}

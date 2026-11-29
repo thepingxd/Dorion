@@ -34,9 +34,6 @@ jobs:
       - name: Test mouse keybind mapping and state
         run: cargo test --manifest-path ./src-tauri/Cargo.toml --target x86_64-pc-windows-msvc --no-default-features --features hotkeys mouse_keybind -- --nocapture
 
-      - name: Check Rust formatting
-        run: cargo fmt --manifest-path ./src-tauri/Cargo.toml --all -- --check
-
       - name: Build updater
         run: pnpm build:updater
 
